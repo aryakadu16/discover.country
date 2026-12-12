@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WORLD ATLAS — Discover the World, One Country at a Time. An editorial country explorer powered by the CountriesNow API." />
+  <title>WORLD ATLAS — Country Information &amp; Travel Dossier</title>
+
+  <!-- Google Fonts: Elegant Serif (Cormorant Garamond), Clean Sans (Plus Jakarta Sans), Natural Cursive (Caveat) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — MIDNIGHT ATLAS PALETTE & TYPOGRAPHY
+       ========================================================================== */
+    :root {
+      /* Exact Midnight Atlas Color Palette */
+      --deep-navy: #142B3B;
+      --deep-navy-soft: #1E3B4F;
+      --warm-ivory: #E9E0D0;
+      --warm-ivory-light: #F2ECE1;
+      --antique-gold: #C49A6C;
+      --antique-gold-dark: #9B7447;
+      --sage-green: #A8B9B0;
+      --sage-green-soft: rgba(168, 185, 176, 0.24);
+      --off-white: #FAF8F3;
+
+      /* Semantic Aliases */
+      --bg-canvas: var(--off-white);
+      --bg-surface: #FFFFFF;
+      --bg-secondary: var(--warm-ivory);
+      --text-primary: var(--deep-navy);
+      --text-secondary: #344D5E;
+      --text-muted: #526A7A;
+      --border-hairline: rgba(20, 43, 59, 0.14);
+      --border-gold: rgba(196, 154, 108, 0.55);
+
+      /* Shadows tinted gently with Deep Navy */
+      --shadow-sm: 0 4px 14px rgba(20, 43, 59, 0.05);
+      --shadow-md: 0 12px 32px rgba(20, 43, 59, 0.08);
+      --shadow-lg: 0 20px 48px rgba(20, 43, 59, 0.11);
+
+      /* Typography Families */
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-cursive: 'Caveat', cursive;
+
+      /* Curved Corners (16px - 22px for cards) */
+      --radius-card: 20px;
+      --radius-box: 16px;
+      --radius-pill: 999px;
+
+      /* Layout Container */
+      --container-max: 1140px;
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE ACCESSIBILITY
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      /* Subtle editorial paper texture grain via lightweight radial dots */
+      background-image: radial-gradient(rgba(20, 43, 59, 0.035) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Clear, high-contrast keyboard focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--antique-gold);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 4vw, 2.25rem);
+    }
+
+    /* ==========================================================================
+       3. NAVIGATION HEADER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(250, 248, 243, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 74px;
+      gap: 1rem;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--deep-navy);
+      padding: 0.35rem 0.25rem;
+      border-radius: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      color: var(--antique-gold);
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+      letter-spacing: 0.14em;
+      color: var(--deep-navy);
+    }
+
+    .brand-tagline {
+      font-family: var(--font-cursive);
+      font-size: 1rem;
+      color: var(--antique-gold-dark);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--deep-navy);
+      font-size: 0.925rem;
+      font-weight: 500;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-pill);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .nav-links a:hover {
+      background-color: var(--warm-ivory);
+    }
+
+    .nav-links a.nav-cta {
+      background-color: var(--deep-navy);
+      color: var(--off-white);
+      margin-left: 0.35rem;
+    }
+
+    .nav-links a.nav-cta:hover {
+      background-color: var(--deep-navy-soft);
+    }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--deep-navy);
+      cursor: pointer;
+    }
+
+    @media (max-width: 767px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 74px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background-color: var(--off-white);
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 1rem clamp(1rem, 4vw, 2rem) 1.35rem;
+        box-shadow: var(--shadow-md);
+        gap: 0.4rem;
+        display: none;
+      }
+
+      .nav-links.is-open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 0.75rem 1rem;
+        border-radius: 14px;
+      }
+
+      .nav-links a.nav-cta {
+        margin-left: 0;
+        text-align: center;
+      }
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION & AUTOCOMPLETE SEARCH
+       ========================================================================== */
+    .hero-section {
+      padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+      position: relative;
+    }
+
+    .hero-card {
+      background-color: var(--warm-ivory-light);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      position: relative;
+    }
+
+    /* Subtle editorial journal stamp at top of hero */
+    .journal-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-gold);
+      background-color: var(--off-white);
+      color: var(--deep-navy);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .journal-stamp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--antique-gold);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(2.05rem, 4.8vw, 3.45rem);
+      line-height: 1.13;
+      letter-spacing: -0.01em;
+      color: var(--deep-navy);
+      max-width: 18ch;
+      margin: 0 auto 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-cursive);
+      font-size: clamp(1.35rem, 2.7vw, 1.75rem);
+      font-weight: 500;
+      color: var(--text-secondary);
+      max-width: 44ch;
+      margin: 0 auto 2rem;
+      line-height: 1.35;
+    }
+
+    /* Search Form & Autocomplete Wrapper */
+    .search-wrapper {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-surface);
+      border: 1.5px solid rgba(20, 43, 59, 0.22);
+      border-radius: 18px;
+      padding: 0.4rem;
+      box-shadow: var(--shadow-md);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      gap: 0.35rem;
+    }
+
+    .search-form:focus-within {
+      border-color: var(--antique-gold);
+      box-shadow: 0 14px 34px rgba(20, 43, 59, 0.12);
+    }
+
+    .search-leading-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 0.75rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0.75rem 0.5rem;
+      font-size: 1rem;
+      color: var(--deep-navy);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--warm-ivory-light);
+      color: var(--deep-navy);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--transition);
+    }
+
+    .clear-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .clear-btn:hover {
+      background-color: var(--warm-ivory);
+    }
+
+    .search-submit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: var(--deep-navy);
+      color: var(--off-white);
+      border: none;
+      border-radius: 14px;
+      padding: 0.82rem 1.35rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--transition), transform 140ms ease;
+    }
+
+    .search-submit-btn:hover {
+      background-color: var(--deep-navy-soft);
+    }
+
+    .search-submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Validation helper line below search bar */
+    .search-feedback {
+      min-height: 1.5rem;
+      margin-top: 0.65rem;
+      font-size: 0.875rem;
+      color: #8B2E2E;
+      font-weight: 500;
+    }
+
+    /* Autocomplete Dropdown */
+    .suggestions-list {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      list-style: none;
+      margin: 0;
+      padding: 0.45rem;
+      max-height: 310px;
+      overflow-y: auto;
+      text-align: left;
+      display: none;
+    }
+
+    .suggestions-list.is-open {
+      display: block;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item[aria-selected="true"] {
+      background-color: var(--warm-ivory-light);
+    }
+
+    .suggestion-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .suggestion-flag {
+      width: 28px;
+      height: 20px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .suggestion-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--deep-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestion-region {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--deep-navy);
+      background-color: var(--sage-green-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    /* Quick Popular Chips inside Hero */
+    .quick-picks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .quick-picks-label {
+      font-family: var(--font-cursive);
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-right: 0.2rem;
+    }
+
+    .quick-chip {
+      background-color: var(--off-white);
+      border: 1px solid var(--border-hairline);
+      color: var(--deep-navy);
+      border-radius: var(--radius-pill);
+      padding: 0.38rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .quick-chip:hover {
+      background-color: var(--warm-ivory);
+      border-color: var(--antique-gold);
+    }
+
+    @media (max-width: 480px) {
+      .search-form {
+        flex-wrap: nowrap;
+        padding: 0.35rem;
+      }
+
+      .search-leading-icon {
+        display: none;
+      }
+
+      .search-input {
+        padding-left: 0.65rem;
+        font-size: 0.95rem;
+      }
+
+      .search-submit-btn {
+        padding: 0.75rem 1rem;
+      }
+
+      .search-submit-label {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       5. COUNTRY INFORMATION SECTION (MAIN DOSSIER)
+       ========================================================================== */
+    .dossier-section {
+      padding-block: 1rem clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1.5rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-cursive);
+      font-size: 1.35rem;
+      color: var(--antique-gold-dark);
+      margin: 0;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 600;
+      color: var(--deep-navy);
+      margin: 0;
+    }
+
+    /* Multiple Matching Results Switcher */
+    .matches-bar {
+      background-color: var(--warm-ivory-light);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .matches-bar.is-visible {
+      display: block;
+    }
+
+    .matches-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .matches-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--deep-navy);
+    }
+
+    .matches-hint {
+      font-family: var(--font-cursive);
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+    }
+
+    .matches-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .match-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--off-white);
+      color: var(--deep-navy);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .match-pill:hover {
+      border-color: var(--antique-gold);
+      background-color: #FFFFFF;
+    }
+
+    .match-pill.is-active {
+      background-color: var(--deep-navy);
+      color: var(--off-white);
+      border-color: var(--deep-navy);
+    }
+
+    .match-pill img {
+      width: 22px;
+      height: 15px;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+
+    /* Main Country Card */
+    .country-dossier-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      transition: opacity 240ms ease;
+    }
+
+    .dossier-top-strip {
+      background-color: var(--deep-navy);
+      color: var(--off-white);
+      padding: 0.75rem clamp(1.25rem, 3vw, 2.25rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dossier-dispatch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--warm-ivory);
+      font-weight: 600;
+    }
+
+    .dossier-dispatch-badge span.gold-bar {
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background-color: var(--antique-gold);
+    }
+
+    .dossier-coords {
+      color: var(--sage-green);
+      font-weight: 500;
+    }
+
+    .dossier-body {
+      display: grid;
+      grid-template-columns: minmax(260px, 42%) 1fr;
+      gap: clamp(1.5rem, 3.5vw, 2.75rem);
+      padding: clamp(1.35rem, 3.5vw, 2.5rem);
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .dossier-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Flag Showcase Frame */
+    .flag-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .flag-frame {
+      background-color: var(--warm-ivory-light);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flag-image-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(20, 43, 59, 0.12);
+      background-color: var(--off-white);
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flag-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .flag-caption {
+      margin: 0.7rem 0 0;
+      font-family: var(--font-cursive);
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* Secondary Field Notes Strip under Flag */
+    .field-notes-box {
+      background-color: var(--off-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .field-note-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      border-bottom: 1px dashed rgba(20, 43, 59, 0.12);
+      padding-bottom: 0.45rem;
+    }
+
+    .field-note-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .field-note-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .field-note-value {
+      color: var(--deep-navy);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* Country Identity & Core Stat Boxes */
+    .details-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .country-heading-block {
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 1.15rem;
+    }
+
+    .country-region-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--sage-green-soft);
+      color: var(--deep-navy);
+      border-radius: var(--radius-pill);
+      padding: 0.3rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.65rem;
+    }
+
+    .country-common-name {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--deep-navy);
+      margin: 0 0 0.35rem;
+    }
+
+    .country-official-name {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      margin: 0;
+      font-weight: 400;
+    }
+
+    /* Separate Rounded Information Boxes (4 Core Metrics) */
+    .info-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 540px) {
+      .info-boxes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-box {
+      background-color: var(--warm-ivory-light);
+      border: 1px solid rgba(20, 43, 59, 0.1);
+      border-radius: 18px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .info-box:hover {
+      border-color: var(--antique-gold);
+    }
+
+    .info-box--accent {
+      background-color: var(--off-white);
+      border-color: var(--border-gold);
+    }
+
+    .info-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .info-box-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .info-box-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--antique-gold-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info-box-value {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--deep-navy);
+      margin: 0.15rem 0 0;
+      word-break: break-word;
+    }
+
+    .info-box-subtext {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       6. LOADING & ERROR / EMPTY STATES
+       ========================================================================== */
+    .status-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: clamp(2rem, 5vw, 3.25rem) 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compass-spinner {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 1rem;
+      border: 3px solid var(--warm-ivory);
+      border-top-color: var(--deep-navy);
+      border-right-color: var(--antique-gold);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .status-title {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--deep-navy);
+      margin: 0 0 0.45rem;
+    }
+
+    .status-desc {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      max-width: 46ch;
+      margin: 0 auto 1.25rem;
+    }
+
+    .status-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--deep-navy);
+      color: var(--off-white);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 0.65rem 1.35rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-action-btn:hover {
+      background-color: var(--deep-navy-soft);
+    }
+
+    /* ==========================================================================
+       7. ADDITIONAL EXPLORATION — REGIONS & CURATED DISPATCHES
+       ========================================================================== */
+    .explore-section {
+      padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .region-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .region-tab {
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--deep-navy);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .region-tab:hover {
+      background-color: var(--warm-ivory-light);
+      border-color: var(--antique-gold);
+    }
+
+    .region-tab.is-active {
+      background-color: var(--deep-navy);
+      color: var(--off-white);
+      border-color: var(--deep-navy);
+    }
+
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .mini-country-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .mini-country-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--antique-gold);
+    }
+
+    .mini-flag-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: var(--warm-ivory-light);
+      border-bottom: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .mini-flag-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mini-card-body {
+      padding: 1.05rem 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+
+    .mini-card-region {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--antique-gold-dark);
+    }
+
+    .mini-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--deep-navy);
+      margin: 0;
+    }
+
+    .mini-card-meta {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(20, 43, 59, 0.08);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .load-more-wrap {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .load-more-btn {
+      background-color: var(--warm-ivory);
+      color: var(--deep-navy);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-pill);
+      padding: 0.72rem 1.65rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+
+    .load-more-btn:hover {
+      background-color: #DFD3BE;
+    }
+
+    /* ==========================================================================
+       8. EDITORIAL FOOTER
+       ========================================================================== */
+    .site-footer {
+      background-color: var(--deep-navy);
+      color: var(--warm-ivory);
+      padding-block: 2.5rem;
+      border-top: 3px solid var(--antique-gold);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--off-white);
+      margin: 0 0 0.25rem;
+    }
+
+    .footer-note {
+      font-family: var(--font-cursive);
+      font-size: 1.25rem;
+      color: var(--sage-green);
+      margin: 0;
+    }
+
+    .footer-meta {
+      font-size: 0.85rem;
+      color: var(--warm-ivory);
+      opacity: 0.9;
+    }
+
+    .footer-meta a {
+      color: var(--antique-gold);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER & RESPONSIVE NAVIGATION
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#top" class="brand-link" aria-label="WORLD ATLAS Home">
+        <!-- Custom SVG Meridian Compass Emblem -->
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="15.5" stroke="currentColor" stroke-width="1.6" />
+          <ellipse cx="18" cy="18" rx="7.5" ry="15.5" stroke="currentColor" stroke-width="1.2" />
+          <line x1="2.5" y1="18" x2="33.5" y2="18" stroke="currentColor" stroke-width="1.2" />
+          <polygon points="18,6 20.6,18 18,30 15.4,18" fill="#142B3B" stroke="currentColor" stroke-width="1.1" />
+          <circle cx="18" cy="18" r="2.2" fill="currentColor" />
+        </svg>
+        <span class="brand-text-wrap">
+          <span class="brand-title">WORLD ATLAS</span>
+          <span class="brand-tagline">International Field Journal</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menuToggle"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primaryNav">
+          <li><a href="#search-section">Search</a></li>
+          <li><a href="#dossier-section">Country Dossier</a></li>
+          <li><a href="#regions-section">Explore Regions</a></li>
+          <li><a href="#regions-section" class="nav-cta" id="randomCountryNav">Surprise Dispatch</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ======================================================================
+         HERO SECTION & COUNTRY SEARCH
+         ====================================================================== -->
+    <section class="hero-section" id="search-section" aria-labelledby="heroHeading">
+      <div class="container">
+        <div class="hero-card">
+          <div class="journal-stamp">
+            <span class="journal-stamp-dot" aria-hidden="true"></span>
+            <span>Midnight Atlas Edition · Sovereign Gazetteer</span>
+          </div>
+
+          <h1 class="hero-title" id="heroHeading">Discover the World, One Country at a Time.</h1>
+          <p class="hero-subtitle">
+            Field notes, national emblems &amp; essential statistics from every corner of the globe.
+          </p>
+
+          <div class="search-wrapper" id="searchWrapper">
+            <form class="search-form" id="countrySearchForm" role="search" novalidate>
+              <span class="search-leading-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                </svg>
+              </span>
+
+              <label for="countryInput" class="sr-only">Search for a country by name</label>
+              <input
+                type="text"
+                id="countryInput"
+                class="search-input"
+                placeholder="Search any country (e.g., Japan, Peru, Iceland, Kenya)..."
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="suggestionsList"
+                aria-expanded="false"
+              />
+
+              <button
+                type="button"
+                class="clear-btn"
+                id="clearSearchBtn"
+                aria-label="Clear search query"
+                title="Clear"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+
+              <button type="submit" class="search-submit-btn" id="searchSubmitBtn" aria-label="Search country">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                </svg>
+                <span class="search-submit-label">Explore</span>
+              </button>
+            </form>
+
+            <!-- Autocomplete Suggestions List -->
+            <ul
+              class="suggestions-list"
+              id="suggestionsList"
+              role="listbox"
+              aria-label="Matching country suggestions"
+            ></ul>
+
+            <div class="search-feedback" id="searchFeedback" role="alert" aria-live="polite"></div>
+          </div>
+
+          <!-- Quick Popular Country Chips -->
+          <div class="quick-picks" aria-label="Popular destinations">
+            <span class="quick-picks-label">Popular dispatches:</span>
+            <button type="button" class="quick-chip" data-country="Japan">Japan</button>
+            <button type="button" class="quick-chip" data-country="Iceland">Iceland</button>
+            <button type="button" class="quick-chip" data-country="Morocco">Morocco</button>
+            <button type="button" class="quick-chip" data-country="Peru">Peru</button>
+            <button type="button" class="quick-chip" data-country="New Zealand">New Zealand</button>
+            <button type="button" class="quick-chip" data-country="Switzerland">Switzerland</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         COUNTRY INFORMATION SECTION (DYNAMIC DOSSIER)
+         ====================================================================== -->
+    <section class="dossier-section" id="dossier-section" aria-labelledby="dossierSectionHeading">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <p class="section-eyebrow">Official Country Record</p>
+            <h2 class="section-heading" id="dossierSectionHeading">Country Dossier</h2>
+          </div>
+          <p class="section-eyebrow" id="dossierStatusNote">Verified via CountriesNow v0.1</p>
+        </div>
+
+        <!-- Multiple Matches Switcher Bar (shown when search returns 2+ countries) -->
+        <div class="matches-bar" id="matchesBar" aria-label="Multiple matching countries">
+          <div class="matches-header">
+            <span class="matches-title" id="matchesTitle">Multiple matching countries found:</span>
+            <span class="matches-hint">Select a territory to inspect its full record</span>
+          </div>
+          <div class="matches-pills" id="matchesPills"></div>
+        </div>
+
+        <!-- Dynamic Result Container (Loading / Error / Country Card) -->
+        <div id="dossierContainer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ADDITIONAL EXPLORATION — BROWSE BY WORLD REGION
+         ====================================================================== -->
+    <section class="explore-section" id="regions-section" aria-labelledby="regionsHeading">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <p class="section-eyebrow">Continental Index</p>
+            <h2 class="section-heading" id="regionsHeading">Explore by Region</h2>
+          </div>
+          <p class="section-eyebrow" id="regionCountLabel">Loading world index...</p>
+        </div>
+
+        <!-- Region Filter Tabs -->
+        <div class="region-tabs" role="tablist" aria-label="Filter countries by region">
+          <button type="button" class="region-tab is-active" role="tab" aria-selected="true" data-region="All">All Regions</button>
+          <button type="button" class="region-tab" role="tab" aria-selected="false" data-region="Africa">Africa</button>
+          <button type="button" class="region-tab" role="tab" aria-selected="false" data-region="Americas">Americas</button>
+          <button type="button" class="region-tab" role="tab" aria-selected="false" data-region="Asia">Asia</button>
+          <button type="button" class="region-tab" role="tab" aria-selected="false" data-region="Europe">Europe</button>
+          <button type="button" class="region-tab" role="tab" aria-selected="false" data-region="Oceania">Oceania</button>
+        </div>
+
+        <!-- Region Cards Grid -->
+        <div class="region-grid" id="regionGrid" aria-live="polite"></div>
+
+        <div class="load-more-wrap" id="loadMoreWrap" hidden>
+          <button type="button" class="load-more-btn" id="loadMoreBtn">
+            Show More Countries
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">WORLD ATLAS</p>
+        <p class="footer-note">Crafted in the Midnight Atlas editorial tradition.</p>
+      </div>
+      <div class="footer-meta">
+        Live geographic &amp; currency data sourced from
+        <a href="https://countriesnow.space/swagger-docs/" target="_blank" rel="noopener noreferrer">CountriesNow API</a>.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT (VANILLA ES6+)
+       ======================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. API ENDPOINTS, LOOKUP TABLES & APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      const API_BASE = 'https://countriesnow.space/api/v0.1';
+      const REQUEST_TIMEOUT_MS = 12000;
+
+      // ISO-3166 Alpha-2 -> Continental Region lookup (since CountriesNow omits continent)
+      const ISO2_TO_REGION = {
+        // Africa
+        DZ: 'Africa', AO: 'Africa', BJ: 'Africa', BW: 'Africa', BF: 'Africa', BI: 'Africa',
+        CV: 'Africa', CM: 'Africa', CF: 'Africa', TD: 'Africa', KM: 'Africa', CG: 'Africa',
+        CD: 'Africa', CI: 'Africa', DJ: 'Africa', EG: 'Africa', GQ: 'Africa', ER: 'Africa',
+        SZ: 'Africa', ET: 'Africa', GA: 'Africa', GM: 'Africa', GH: 'Africa', GN: 'Africa',
+        GW: 'Africa', KE: 'Africa', LS: 'Africa', LR: 'Africa', LY: 'Africa', MG: 'Africa',
+        MW: 'Africa', ML: 'Africa', MR: 'Africa', MU: 'Africa', YT: 'Africa', MA: 'Africa',
+        MZ: 'Africa', NA: 'Africa', NE: 'Africa', NG: 'Africa', RE: 'Africa', RW: 'Africa',
+        SH: 'Africa', ST: 'Africa', SN: 'Africa', SC: 'Africa', SL: 'Africa', SO: 'Africa',
+        ZA: 'Africa', SS: 'Africa', SD: 'Africa', TZ: 'Africa', TG: 'Africa', TN: 'Africa',
+        UG: 'Africa', EH: 'Africa', ZM: 'Africa', ZW: 'Africa',
+        // Americas
+        AI: 'Americas', AG: 'Americas', AR: 'Americas', AW: 'Americas', BS: 'Americas',
+        BB: 'Americas', BZ: 'Americas', BM: 'Americas', BO: 'Americas', BQ: 'Americas',
+        BR: 'Americas', VG: 'Americas', CA: 'Americas', KY: 'Americas', CL: 'Americas',
+        CO: 'Americas', CR: 'Americas', CU: 'Americas', CW: 'Americas', DM: 'Americas',
+        DO: 'Americas', EC: 'Americas', SV: 'Americas', FK: 'Americas', GF: 'Americas',
+        GL: 'Americas', GD: 'Americas', GP: 'Americas', GT: 'Americas', GY: 'Americas',
+        HT: 'Americas', HN: 'Americas', JM: 'Americas', MQ: 'Americas', MX: 'Americas',
+        MS: 'Americas', NI: 'Americas', PA: 'Americas', PY: 'Americas', PE: 'Americas',
+        PR: 'Americas', BL: 'Americas', KN: 'Americas', LC: 'Americas', MF: 'Americas',
+        PM: 'Americas', VC: 'Americas', SX: 'Americas', SR: 'Americas', TT: 'Americas',
+        TC: 'Americas', US: 'Americas', VI: 'Americas', UY: 'Americas', VE: 'Americas',
+        // Asia
+        AF: 'Asia', AM: 'Asia', AZ: 'Asia', BH: 'Asia', BD: 'Asia', BT: 'Asia',
+        BN: 'Asia', KH: 'Asia', CN: 'Asia', CX: 'Asia', CC: 'Asia', GE: 'Asia',
+        HK: 'Asia', IN: 'Asia', ID: 'Asia', IR: 'Asia', IQ: 'Asia', IL: 'Asia',
+        JP: 'Asia', JO: 'Asia', KZ: 'Asia', KP: 'Asia', KR: 'Asia', KW: 'Asia',
+        KG: 'Asia', LA: 'Asia', LB: 'Asia', MO: 'Asia', MY: 'Asia', MV: 'Asia',
+        MN: 'Asia', MM: 'Asia', NP: 'Asia', OM: 'Asia', PK: 'Asia', PS: 'Asia',
+        PH: 'Asia', QA: 'Asia', SA: 'Asia', SG: 'Asia', LK: 'Asia', SY: 'Asia',
+        TW: 'Asia', TJ: 'Asia', TH: 'Asia', TL: 'Asia', TR: 'Asia', TM: 'Asia',
+        AE: 'Asia', UZ: 'Asia', VN: 'Asia', YE: 'Asia',
+        // Europe
+        AX: 'Europe', AL: 'Europe', AD: 'Europe', AT: 'Europe', BY: 'Europe', BE: 'Europe',
+        BA: 'Europe', BG: 'Europe', HR: 'Europe', CY: 'Europe', CZ: 'Europe', DK: 'Europe',
+        EE: 'Europe', FO: 'Europe', FI: 'Europe', FR: 'Europe', DE: 'Europe', GI: 'Europe',
+        GR: 'Europe', GG: 'Europe', VA: 'Europe', HU: 'Europe', IS: 'Europe', IE: 'Europe',
+        IM: 'Europe', IT: 'Europe', JE: 'Europe', XK: 'Europe', LV: 'Europe', LI: 'Europe',
+        LT: 'Europe', LU: 'Europe', MT: 'Europe', MD: 'Europe', MC: 'Europe', ME: 'Europe',
+        NL: 'Europe', MK: 'Europe', NO: 'Europe', PL: 'Europe', PT: 'Europe', RO: 'Europe',
+        RU: 'Europe', SM: 'Europe', RS: 'Europe', SK: 'Europe', SI: 'Europe', ES: 'Europe',
+        SJ: 'Europe', SE: 'Europe', CH: 'Europe', UA: 'Europe', GB: 'Europe',
+        // Oceania
+        AS: 'Oceania', AU: 'Oceania', CK: 'Oceania', FJ: 'Oceania', PF: 'Oceania',
+        GU: 'Oceania', KI: 'Oceania', MH: 'Oceania', FM: 'Oceania', NR: 'Oceania',
+        NC: 'Oceania', NZ: 'Oceania', NU: 'Oceania', NF: 'Oceania', MP: 'Oceania',
+        PW: 'Oceania', PG: 'Oceania', PN: 'Oceania', WS: 'Oceania', SB: 'Oceania',
+        TK: 'Oceania', TO: 'Oceania', TV: 'Oceania', VU: 'Oceania', WF: 'Oceania'
+      };
+
+      // ISO-4217 Currency Code -> Human-Readable Currency Name & Symbol enrichment
+      const CURRENCY_META = {
+        AED: { name: 'UAE Dirham', symbol: 'د.إ' },
+        AFN: { name: 'Afghan Afghani', symbol: '؋' },
+        ALL: { name: 'Albanian Lek', symbol: 'L' },
+        AMD: { name: 'Armenian Dram', symbol: '֏' },
+        ARS: { name: 'Argentine Peso', symbol: '$' },
+        AUD: { name: 'Australian Dollar', symbol: 'A$' },
+        AZN: { name: 'Azerbaijani Manat', symbol: '₼' },
+        BDT: { name: 'Bangladeshi Taka', symbol: '৳' },
+        BGN: { name: 'Bulgarian Lev', symbol: 'лв' },
+        BHD: { name: 'Bahraini Dinar', symbol: '.د.ب' },
+        BRL: { name: 'Brazilian Real', symbol: 'R$' },
+        CAD: { name: 'Canadian Dollar', symbol: 'CA$' },
+        CHF: { name: 'Swiss Franc', symbol: 'CHF' },
+        CLP: { name: 'Chilean Peso', symbol: '$' },
+        CNY: { name: 'Chinese Yuan', symbol: '¥' },
+        COP: { name: 'Colombian Peso', symbol: '$' },
+        CZK: { name: 'Czech Koruna', symbol: 'Kč' },
+        DKK: { name: 'Danish Krone', symbol: 'kr' },
+        DZD: { name: 'Algerian Dinar', symbol: 'د.ج' },
+        EGP: { name: 'Egyptian Pound', symbol: 'E£' },
+        ETB: { name: 'Ethiopian Birr', symbol: 'Br' },
+        EUR: { name: 'Euro', symbol: '€' },
+        GBP: { name: 'British Pound Sterling', symbol: '£' },
+        GEL: { name: 'Georgian Lari', symbol: '₾' },
+        GHS: { name: 'Ghanaian Cedi', symbol: '₵' },
+        HKD: { name: 'Hong Kong Dollar', symbol: 'HK$' },
+        HUF: { name: 'Hungarian Forint', symbol: 'Ft' },
+        IDR: { name: 'Indonesian Rupiah', symbol: 'Rp' },
+        ILS: { name: 'Israeli New Shekel', symbol: '₪' },
+        INR: { name: 'Indian Rupee', symbol: '₹' },
+        IQD: { name: 'Iraqi Dinar', symbol: 'ع.د' },
+        IRR: { name: 'Iranian Rial', symbol: '﷼' },
+        ISK: { name: 'Icelandic Króna', symbol: 'kr' },
+        JMD: { name: 'Jamaican Dollar', symbol: 'J$' },
+        JOD: { name: 'Jordanian Dinar', symbol: 'د.ا' },
+        JPY: { name: 'Japanese Yen', symbol: '¥' },
+        KES: { name: 'Kenyan Shilling', symbol: 'KSh' },
+        KRW: { name: 'South Korean Won', symbol: '₩' },
+        KWD: { name: 'Kuwaiti Dinar', symbol: 'د.ك' },
+        KZT: { name: 'Kazakhstani Tenge', symbol: '₸' },
+        LBP: { name: 'Lebanese Pound', symbol: 'ل.ل' },
+        LKR: { name: 'Sri Lankan Rupee', symbol: 'Rs' },
+        MAD: { name: 'Moroccan Dirham', symbol: 'د.م.' },
+        MXN: { name: 'Mexican Peso', symbol: '$' },
+        MYR: { name: 'Malaysian Ringgit', symbol: 'RM' },
+        NGN: { name: 'Nigerian Naira', symbol: '₦' },
+        NOK: { name: 'Norwegian Krone', symbol: 'kr' },
+        NPR: { name: 'Nepalese Rupee', symbol: '₨' },
+        NZD: { name: 'New Zealand Dollar', symbol: 'NZ$' },
+        OMR: { name: 'Omani Rial', symbol: 'ر.ع.' },
+        PEN: { name: 'Peruvian Sol', symbol: 'S/' },
+        PHP: { name: 'Philippine Peso', symbol: '₱' },
+        PKR: { name: 'Pakistani Rupee', symbol: '₨' },
+        PLN: { name: 'Polish Złoty', symbol: 'zł' },
+        QAR: { name: 'Qatari Riyal', symbol: 'ر.ق' },
+        RON: { name: 'Romanian Leu', symbol: 'lei' },
+        RSD: { name: 'Serbian Dinar', symbol: 'дин.' },
+        RUB: { name: 'Russian Ruble', symbol: '₽' },
+        SAR: { name: 'Saudi Riyal', symbol: '﷼' },
+        SEK: { name: 'Swedish Krona', symbol: 'kr' },
+        SGD: { name: 'Singapore Dollar', symbol: 'S$' },
+        THB: { name: 'Thai Baht', symbol: '฿' },
+        TND: { name: 'Tunisian Dinar', symbol: 'د.ت' },
+        TRY: { name: 'Turkish Lira', symbol: '₺' },
+        TWD: { name: 'New Taiwan Dollar', symbol: 'NT$' },
+        TZS: { name: 'Tanzanian Shilling', symbol: 'TSh' },
+        UAH: { name: 'Ukrainian Hryvnia', symbol: '₴' },
+        UGX: { name: 'Ugandan Shilling', symbol: 'USh' },
+        USD: { name: 'United States Dollar', symbol: '$' },
+        UYU: { name: 'Uruguayan Peso', symbol: '$U' },
+        UZS: { name: 'Uzbekistani Som', symbol: 'soʻm' },
+        VND: { name: 'Vietnamese Đồng', symbol: '₫' },
+        ZAR: { name: 'South African Rand', symbol: 'R' }
+      };
+
+      const state = {
+        allCountries: [],            // Normalized directory array sorted alphabetically
+        countryCache: new Map(),     // In-memory cache keyed by uppercase ISO3, ISO2, and normalized name
+        directoryLoaded: false,      // True once initial directory fetch succeeds
+        directoryLoadPromise: null,  // Deduplicates concurrent directory initialization calls
+        currentMatches: [],          // Array of normalized Country objects from latest search
+        activeMatchIndex: 0,         // Currently displayed country in currentMatches
+        activeRegion: 'All',         // Active region filter tab
+        visibleRegionCount: 8,       // Pagination limit for region explorer grid
+        highlightedSuggestion: -1,   // Keyboard index in autocomplete dropdown
+        filteredSuggestions: [],     // Current autocomplete items
+        lastFailedQuery: null        // Tracks query for retry button
+      };
+
+      /* ----------------------------------------------------------------------
+         2. DOM ELEMENT REFERENCES
+         ---------------------------------------------------------------------- */
+      const els = {
+        menuToggle: document.getElementById('menuToggle'),
+        primaryNav: document.getElementById('primaryNav'),
+        randomCountryNav: document.getElementById('randomCountryNav'),
+        searchWrapper: document.getElementById('searchWrapper'),
+        searchForm: document.getElementById('countrySearchForm'),
+        countryInput: document.getElementById('countryInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        suggestionsList: document.getElementById('suggestionsList'),
+        searchFeedback: document.getElementById('searchFeedback'),
+        matchesBar: document.getElementById('matchesBar'),
+        matchesTitle: document.getElementById('matchesTitle'),
+        matchesPills: document.getElementById('matchesPills'),
+        dossierContainer: document.getElementById('dossierContainer'),
+        dossierStatusNote: document.getElementById('dossierStatusNote'),
+        regionTabs: document.querySelectorAll('.region-tab'),
+        regionGrid: document.getElementById('regionGrid'),
+        regionCountLabel: document.getElementById('regionCountLabel'),
+        loadMoreWrap: document.getElementById('loadMoreWrap'),
+        loadMoreBtn: document.getElementById('loadMoreBtn'),
+        quickChips: document.querySelectorAll('.quick-chip')
+      };
+
+      /* ----------------------------------------------------------------------
+         3. NETWORK FETCH HELPER (TIMEOUT + COUNTRIESNOW ENVELOPE VALIDATION)
+         ---------------------------------------------------------------------- */
+      async function fetchCountriesNow(endpoint, timeoutMs = REQUEST_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          const response = await fetch(`${API_BASE}${endpoint}`, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} while requesting ${endpoint}`);
+          }
+
+          const payload = await response.json();
+          if (payload && payload.error === true) {
+            throw new Error(payload.msg || `API reported an error on ${endpoint}`);
+          }
+
+          return Array.isArray(payload?.data) ? payload.data : [];
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            throw new Error('Request timed out after 12 seconds. Please check your connection and retry.');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. DATA NORMALIZATION & SAFE FIELD FORMATTING HELPERS
+         ---------------------------------------------------------------------- */
+      function normalizeKey(value) {
+        return String(value || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function buildNormalizedCountry(infoItem, popEntry, posEntry) {
+        const name = (infoItem?.name || '').trim() || 'Not available';
+        const iso2 = (infoItem?.iso2 || posEntry?.iso2 || '').trim().toUpperCase();
+        const iso3 = (infoItem?.iso3 || popEntry?.iso3 || '').trim().toUpperCase();
+
+        // Capital
+        const rawCapital = typeof infoItem?.capital === 'string' ? infoItem.capital.trim() : '';
+        const capital = rawCapital || 'Not available';
+
+        // Population (extract most recent year entry from populationCounts)
+        let population = null;
+        let populationYear = null;
+        if (Array.isArray(popEntry?.populationCounts) && popEntry.populationCounts.length > 0) {
+          const validCounts = popEntry.populationCounts.filter(
+            (p) => typeof p?.value === 'number' && !Number.isNaN(p.value)
+          );
+          if (validCounts.length > 0) {
+            const latest = validCounts.reduce((acc, cur) =>
+              (Number(cur.year) || 0) >= (Number(acc.year) || 0) ? cur : acc
+            );
+            population = latest.value;
+            populationYear = latest.year || null;
+          }
+        }
+
+        // Continental Region via ISO2 lookup
+        const region = (iso2 && ISO2_TO_REGION[iso2]) ? ISO2_TO_REGION[iso2] : 'Not available';
+
+        // Currency code, name & symbol
+        const rawCurrency = typeof infoItem?.currency === 'string' ? infoItem.currency.trim().toUpperCase() : '';
+        const currencyCode = rawCurrency || 'Not available';
+        const meta = rawCurrency ? CURRENCY_META[rawCurrency] : null;
+        const currencyName = meta?.name || (rawCurrency ? `${rawCurrency} Currency` : 'Not available');
+        const currencySymbol = meta?.symbol || '';
+
+        // Flag URL & Unicode fallback
+        const flagUrl = typeof infoItem?.flag === 'string' ? infoItem.flag.trim() : '';
+        const unicodeFlag = typeof infoItem?.unicodeFlag === 'string' ? infoItem.unicodeFlag.trim() : '';
+
+        // Geographic coordinates
+        const lat = typeof posEntry?.lat === 'number' && !Number.isNaN(posEntry.lat) ? posEntry.lat : null;
+        const long = typeof posEntry?.long === 'number' && !Number.isNaN(posEntry.long) ? posEntry.long : null;
+
+        // International dialing code
+        const rawDial = typeof infoItem?.dialCode === 'string' ? infoItem.dialCode.trim() : '';
+        const dialCode = rawDial
+          ? (rawDial.startsWith('+') ? rawDial : `+${rawDial}`)
+          : 'Not available';
+
+        return {
+          name,
+          iso2: iso2 || 'Not available',
+          iso3: iso3 || 'Not available',
+          capital,
+          population,
+          populationYear,
+          region,
+          currencyCode,
+          currencyName,
+          currencySymbol,
+          flagUrl,
+          unicodeFlag,
+          lat,
+          long,
+          dialCode
+        };
+      }
+
+      function getPopulationDisplay(country) {
+        if (typeof country?.population === 'number' && !Number.isNaN(country.population)) {
+          return country.population.toLocaleString('en-US');
+        }
+        return 'Not available';
+      }
+
+      function getCurrencyDisplay(country) {
+        if (!country || country.currencyCode === 'Not available') {
+          return {
+            primary: 'Not available',
+            detail: 'Currency information unavailable'
+          };
+        }
+
+        const symbolPart = country.currencySymbol ? ` · ${country.currencySymbol}` : '';
+        return {
+          primary: `${country.currencyName} (${country.currencyCode}${symbolPart})`,
+          detail: `ISO 4217 Code: ${country.currencyCode}`
+        };
+      }
+
+      function getCoordinatesDisplay(country) {
+        if (typeof country?.lat === 'number' && typeof country?.long === 'number') {
+          const latDir = country.lat >= 0 ? 'N' : 'S';
+          const lngDir = country.long >= 0 ? 'E' : 'W';
+          return `${Math.abs(country.lat).toFixed(1)}° ${latDir}, ${Math.abs(country.long).toFixed(1)}° ${lngDir}`;
+        }
+        return 'Not available';
+      }
+
+      function getFlagAltText(country) {
+        return `National flag of ${country?.name || 'country'}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. UI RENDERING — LOADING, ERROR, MATCHES BAR & COUNTRY DOSSIER
+         ---------------------------------------------------------------------- */
+      function renderLoadingState(queryLabel) {
+        els.matchesBar.classList.remove('is-visible');
+        els.dossierStatusNote.textContent = 'Consulting archives...';
+        els.dossierContainer.innerHTML = `
+          <div class="status-panel" role="status">
+            <div class="compass-spinner" aria-hidden="true"></div>
+            <h3 class="status-title">Retrieving Dispatch${queryLabel ? ` for “${escapeHTML(queryLabel)}”` : ''}...</h3>
+            <p class="status-desc">Gathering flag imagery, demographic records, and currency details from the CountriesNow directory.</p>
+          </div>
+        `;
+      }
+
+      function renderErrorState(title, message, options = {}) {
+        const { showRetry = true, retryQuery = null, isNetworkError = false } = options;
+        els.matchesBar.classList.remove('is-visible');
+        els.dossierStatusNote.textContent = isNetworkError ? 'Directory connection error' : 'No matching entry';
+
+        const buttonLabel = isNetworkError
+          ? 'Retry Connection'
+          : 'Return to Featured Dispatch (Switzerland)';
+
+        els.dossierContainer.innerHTML = `
+          <div class="status-panel" role="alert">
+            <h3 class="status-title">${escapeHTML(title)}</h3>
+            <p class="status-desc">${escapeHTML(message)}</p>
+            ${showRetry ? `
+              <button type="button" class="status-action-btn" id="resetFeaturedBtn">
+                ${escapeHTML(buttonLabel)}
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        const resetBtn = document.getElementById('resetFeaturedBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            clearValidationMessage();
+            if (isNetworkError) {
+              state.directoryLoaded = false;
+              state.directoryLoadPromise = null;
+              loadWorldDirectory().then(() => {
+                searchCountry(retryQuery || 'Switzerland', {
+                  isInitial: !retryQuery,
+                  shouldScroll: false
+                });
+              });
+            } else {
+              els.countryInput.value = '';
+              updateClearButtonVisibility();
+              searchCountry('Switzerland', { isInitial: true, shouldScroll: false });
+            }
+          });
+        }
+      }
+
+      function renderMultipleMatchesBar(matches, activeIndex) {
+        if (!Array.isArray(matches) || matches.length <= 1) {
+          els.matchesBar.classList.remove('is-visible');
+          els.matchesPills.innerHTML = '';
+          return;
+        }
+
+        els.matchesBar.classList.add('is-visible');
+        els.matchesTitle.textContent = `${matches.length} matching territories found:`;
+
+        els.matchesPills.innerHTML = matches.map((country, idx) => {
+          const activeClass = idx === activeIndex ? 'is-active' : '';
+          return `
+            <button
+              type="button"
+              class="match-pill ${activeClass}"
+              data-match-index="${idx}"
+              aria-pressed="${idx === activeIndex ? 'true' : 'false'}"
+            >
+              ${country.flagUrl ? `<img src="${escapeHTML(country.flagUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
+              <span>${escapeHTML(country.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        els.matchesPills.querySelectorAll('.match-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.matchIndex);
+            if (!Number.isNaN(idx) && state.currentMatches[idx]) {
+              state.activeMatchIndex = idx;
+              renderMultipleMatchesBar(state.currentMatches, idx);
+              renderCountryDossier(state.currentMatches[idx], false);
+            }
+          });
+        });
+      }
+
+      function renderCountryDossier(country, isInitialFeatured = false) {
+        const name = country.name || 'Not available';
+        const capital = country.capital || 'Not available';
+        const population = getPopulationDisplay(country);
+        const populationSub = country.populationYear
+          ? `Latest census estimate (${country.populationYear})`
+          : 'Demographic record';
+        const region = country.region || 'Not available';
+        const currency = getCurrencyDisplay(country);
+        const coords = getCoordinatesDisplay(country);
+        const isoBadge = country.iso3 !== 'Not available'
+          ? country.iso3
+          : (country.iso2 !== 'Not available' ? country.iso2 : 'INTL');
+        const isoPairDisplay = (country.iso2 !== 'Not available' || country.iso3 !== 'Not available')
+          ? `${country.iso2} / ${country.iso3}`
+          : 'Not available';
+        const fallbackText = encodeURIComponent(country.unicodeFlag || name);
+
+        els.dossierStatusNote.textContent = isInitialFeatured
+          ? 'Featured Dispatch · Search any country above'
+          : `Record Code: ${isoBadge}`;
+
+        els.dossierContainer.innerHTML = `
+          <article class="country-dossier-card" aria-label="Country information for ${escapeHTML(name)}">
+            <div class="dossier-top-strip">
+              <span class="dossier-dispatch-badge">
+                <span class="gold-bar" aria-hidden="true"></span>
+                <span>${isInitialFeatured ? 'Featured Dispatch' : 'Verified Gazetteer Entry'} · ${escapeHTML(isoBadge)}</span>
+              </span>
+              <span class="dossier-coords">${escapeHTML(coords)}</span>
+            </div>
+
+            <div class="dossier-body">
+              <!-- Left Column: National Flag & Field Notes -->
+              <div class="flag-column">
+                <figure class="flag-frame" style="margin: 0;">
+                  <div class="flag-image-wrap">
+                    <img
+                      src="${escapeHTML(country.flagUrl || `https://placehold.co/640x400/E9E0D0/142B3B?text=${fallbackText}`)}"
+                      alt="${escapeHTML(getFlagAltText(country))}"
+                      onerror="this.onerror=null;this.src='https://placehold.co/640x400/E9E0D0/142B3B?text=${fallbackText}';"
+                    />
+                  </div>
+                  <figcaption class="flag-caption">Official Ensign of ${escapeHTML(name)}</figcaption>
+                </figure>
+
+                <div class="field-notes-box" aria-label="Additional geographic notes">
+                  <div class="field-note-row">
+                    <span class="field-note-label">ISO Codes</span>
+                    <span class="field-note-value">${escapeHTML(isoPairDisplay)}</span>
+                  </div>
+                  <div class="field-note-row">
+                    <span class="field-note-label">Coordinates</span>
+                    <span class="field-note-value">${escapeHTML(coords)}</span>
+                  </div>
+                  <div class="field-note-row">
+                    <span class="field-note-label">Dialing Code</span>
+                    <span class="field-note-value">${escapeHTML(country.dialCode)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Country Title & 4 Core Rounded Information Boxes -->
+              <div class="details-column">
+                <div class="country-heading-block">
+                  <span class="country-region-pill">${escapeHTML(region)}</span>
+                  <h3 class="country-common-name">${escapeHTML(name)}</h3>
+                  <p class="country-official-name">Sovereign Gazetteer Profile · ISO ${escapeHTML(isoPairDisplay)}</p>
+                </div>
+
+                <div class="info-boxes-grid">
+                  <!-- 1. Capital City -->
+                  <div class="info-box">
+                    <div class="info-box-header">
+                      <span class="info-box-label">Capital City</span>
+                      <span class="info-box-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+                        </svg>
+                      </span>
+                    </div>
+                    <p class="info-box-value">${escapeHTML(capital)}</p>
+                    <p class="info-box-subtext">Seat of government</p>
+                  </div>
+
+                  <!-- 2. Population -->
+                  <div class="info-box">
+                    <div class="info-box-header">
+                      <span class="info-box-label">Population</span>
+                      <span class="info-box-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                      </span>
+                    </div>
+                    <p class="info-box-value">${escapeHTML(population)}</p>
+                    <p class="info-box-subtext">${escapeHTML(populationSub)}</p>
+                  </div>
+
+                  <!-- 3. Region -->
+                  <div class="info-box">
+                    <div class="info-box-header">
+                      <span class="info-box-label">Region</span>
+                      <span class="info-box-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="2" y1="12" x2="22" y2="12" />
+                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                      </span>
+                    </div>
+                    <p class="info-box-value">${escapeHTML(region)}</p>
+                    <p class="info-box-subtext">Continental classification</p>
+                  </div>
+
+                  <!-- 4. Currency -->
+                  <div class="info-box info-box--accent">
+                    <div class="info-box-header">
+                      <span class="info-box-label">Currency</span>
+                      <span class="info-box-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M14.5 9a3 3 0 0 0-5 0c0 2.5 5 2 5 4.5a3 3 0 0 1-5 0M12 6v12" />
+                        </svg>
+                      </span>
+                    </div>
+                    <p class="info-box-value">${escapeHTML(currency.primary)}</p>
+                    <p class="info-box-subtext">${escapeHTML(currency.detail)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         6. DIRECTORY LOAD, MERGE & IN-MEMORY CACHING
+         ---------------------------------------------------------------------- */
+      async function loadWorldDirectory() {
+        if (state.directoryLoaded && state.allCountries.length > 0) {
+          return state.allCountries;
+        }
+        if (state.directoryLoadPromise) {
+          return state.directoryLoadPromise;
+        }
+
+        state.directoryLoadPromise = (async () => {
+          try {
+            // Fetch primary info, population, and geographic positions in parallel
+            const [infoResult, popResult, posResult] = await Promise.allSettled([
+              fetchCountriesNow('/countries/info?returns=currency,flag,unicodeFlag,dialCode,capital,iso2,iso3'),
+              fetchCountriesNow('/countries/population'),
+              fetchCountriesNow('/countries/positions')
+            ]);
+
+            if (infoResult.status !== 'fulfilled' || infoResult.value.length === 0) {
+              throw infoResult.reason || new Error('Unable to load primary country directory from CountriesNow.');
+            }
+
+            const infoList = infoResult.value;
+            const popList = popResult.status === 'fulfilled' ? popResult.value : [];
+            const posList = posResult.status === 'fulfilled' ? posResult.value : [];
+
+            // Index population records by ISO3 and normalized name
+            const popByIso3 = new Map();
+            const popByName = new Map();
+            popList.forEach((item) => {
+              if (item?.iso3) popByIso3.set(item.iso3.trim().toUpperCase(), item);
+              if (item?.country) popByName.set(normalizeKey(item.country), item);
+            });
+
+            // Index position records by ISO2 and normalized name
+            const posByIso2 = new Map();
+            const posByName = new Map();
+            posList.forEach((item) => {
+              if (item?.iso2) posByIso2.set(item.iso2.trim().toUpperCase(), item);
+              if (item?.name) posByName.set(normalizeKey(item.name), item);
+            });
+
+            // Normalize and cache every country
+            state.countryCache.clear();
+            const normalizedCountries = infoList
+              .filter((item) => item && typeof item.name === 'string' && item.name.trim().length > 0)
+              .map((infoItem) => {
+                const iso2 = (infoItem.iso2 || '').trim().toUpperCase();
+                const iso3 = (infoItem.iso3 || '').trim().toUpperCase();
+                const normName = normalizeKey(infoItem.name);
+
+                const popMatch = (iso3 && popByIso3.get(iso3)) || popByName.get(normName) || null;
+                const posMatch = (iso2 && posByIso2.get(iso2)) || posByName.get(normName) || null;
+
+                const normalized = buildNormalizedCountry(infoItem, popMatch, posMatch);
+
+                if (normalized.iso3 !== 'Not available') {
+                  state.countryCache.set(`ISO3:${normalized.iso3}`, normalized);
+                }
+                if (normalized.iso2 !== 'Not available') {
+                  state.countryCache.set(`ISO2:${normalized.iso2}`, normalized);
+                }
+                state.countryCache.set(`NAME:${normName}`, normalized);
+
+                return normalized;
+              })
+              .sort((a, b) => a.name.localeCompare(b.name));
+
+            state.allCountries = normalizedCountries;
+            state.directoryLoaded = true;
+            renderRegionExplorer();
+            return normalizedCountries;
+          } catch (error) {
+            state.directoryLoaded = false;
+            els.regionCountLabel.textContent = 'Directory offline';
+            els.regionGrid.innerHTML = `
+              <div class="status-panel" style="grid-column: 1 / -1;">
+                <h3 class="status-title">Regional Index Temporarily Unavailable</h3>
+                <p class="status-desc">${escapeHTML(error.message || 'Could not reach CountriesNow API.')}</p>
+                <button type="button" class="status-action-btn" id="retryDirectoryBtn">Retry Loading Index</button>
+              </div>
+            `;
+            const retryBtn = document.getElementById('retryDirectoryBtn');
+            if (retryBtn) {
+              retryBtn.addEventListener('click', () => {
+                state.directoryLoadPromise = null;
+                els.regionCountLabel.textContent = 'Reconnecting...';
+                loadWorldDirectory();
+              });
+            }
+            throw error;
+          } finally {
+            state.directoryLoadPromise = null;
+          }
+        })();
+
+        return state.directoryLoadPromise;
+      }
+
+      /* ----------------------------------------------------------------------
+         7. COUNTRY SEARCH LOGIC (CACHE-FIRST + MULTI-MATCH DISAMBIGUATION)
+         ---------------------------------------------------------------------- */
+      function sortMatchesByRelevance(matches, query) {
+        const q = query.trim().toLowerCase();
+        return [...matches].sort((a, b) => {
+          const nameA = a.name.toLowerCase();
+          const nameB = b.name.toLowerCase();
+          if (nameA === q && nameB !== q) return -1;
+          if (nameB === q && nameA !== q) return 1;
+          if (nameA.startsWith(q) && !nameB.startsWith(q)) return -1;
+          if (nameB.startsWith(q) && !nameA.startsWith(q)) return 1;
+          return nameA.localeCompare(nameB);
+        });
+      }
+
+      async function searchCountry(rawQuery, options = {}) {
+        const { isInitial = false, shouldScroll = true, exactCode = null } = options;
+        const query = (rawQuery || '').trim();
+
+        if (!query && !exactCode) {
+          showValidationMessage('Please enter a country name before searching.');
+          els.countryInput.focus();
+          return;
+        }
+
+        clearValidationMessage();
+        closeSuggestions();
+
+        if (shouldScroll) {
+          document.getElementById('dossier-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Ensure directory cache is loaded first
+        if (!state.directoryLoaded || state.allCountries.length === 0) {
+          renderLoadingState(query || exactCode);
+          try {
+            await loadWorldDirectory();
+          } catch (err) {
+            state.lastFailedQuery = query || exactCode;
+            renderErrorState(
+              'Unable to Reach the Atlas Directory',
+              err.message || 'A network interruption prevented fetching country records. Please check your connection and try again.',
+              { showRetry: true, retryQuery: state.lastFailedQuery, isNetworkError: true }
+            );
+            return;
+          }
+        }
+
+        // Exact code lookup from cache (used by autocomplete, region cards & random dispatch)
+        if (exactCode) {
+          const upperCode = exactCode.trim().toUpperCase();
+          const cached =
+            state.countryCache.get(`ISO3:${upperCode}`) ||
+            state.countryCache.get(`ISO2:${upperCode}`) ||
+            state.allCountries.find(
+              (c) => c.iso3 === upperCode || c.iso2 === upperCode || c.name.toLowerCase() === query.toLowerCase()
+            );
+
+          if (cached) {
+            state.currentMatches = [cached];
+            state.activeMatchIndex = 0;
+            renderMultipleMatchesBar([cached], 0);
+            renderCountryDossier(cached, isInitial);
+            return;
+          }
+        }
+
+        // Substring & normalized name search against cached directory
+        const lowerQuery = query.toLowerCase();
+        const normQuery = normalizeKey(query);
+
+        const matches = state.allCountries.filter((country) => {
+          const cLower = country.name.toLowerCase();
+          const cNorm = normalizeKey(country.name);
+          const iso2Match = country.iso2 !== 'Not available' && country.iso2.toLowerCase() === lowerQuery;
+          const iso3Match = country.iso3 !== 'Not available' && country.iso3.toLowerCase() === lowerQuery;
+          return cLower.includes(lowerQuery) || (normQuery.length >= 2 && cNorm.includes(normQuery)) || iso2Match || iso3Match;
+        });
+
+        if (matches.length === 0) {
+          renderErrorState(
+            `No Country Found for “${query}”`,
+            'Double-check the spelling or choose one of the suggested destinations from the autocomplete menu.',
+            { showRetry: true, isNetworkError: false }
+          );
+          return;
+        }
+
+        const sortedMatches = sortMatchesByRelevance(matches, query);
+        state.currentMatches = sortedMatches;
+        state.activeMatchIndex = 0;
+
+        renderMultipleMatchesBar(sortedMatches, 0);
+        renderCountryDossier(sortedMatches[0], isInitial);
+      }
+
+      /* ----------------------------------------------------------------------
+         8. AUTOCOMPLETE & SEARCH INPUT CONTROLS
+         ---------------------------------------------------------------------- */
+      function showValidationMessage(msg) {
+        els.searchFeedback.textContent = msg;
+      }
+
+      function clearValidationMessage() {
+        els.searchFeedback.textContent = '';
+      }
+
+      function updateClearButtonVisibility() {
+        if (els.countryInput.value.trim().length > 0) {
+          els.clearSearchBtn.classList.add('is-visible');
+        } else {
+          els.clearSearchBtn.classList.remove('is-visible');
+        }
+      }
+
+      function closeSuggestions() {
+        els.suggestionsList.classList.remove('is-open');
+        els.countryInput.setAttribute('aria-expanded', 'false');
+        state.highlightedSuggestion = -1;
+      }
+
+      function updateSuggestions(query) {
+        const clean = query.trim().toLowerCase();
+        if (!clean || state.allCountries.length === 0) {
+          closeSuggestions();
+          return;
+        }
+
+        const matches = state.allCountries
+          .filter((country) => country.name.toLowerCase().includes(clean))
+          .sort((a, b) => {
+            const aStarts = a.name.toLowerCase().startsWith(clean);
+            const bStarts = b.name.toLowerCase().startsWith(clean);
+            if (aStarts && !bStarts) return -1;
+            if (!aStarts && bStarts) return 1;
+            return a.name.localeCompare(b.name);
+          })
+          .slice(0, 7);
+
+        state.filteredSuggestions = matches;
+        state.highlightedSuggestion = -1;
+
+        if (matches.length === 0) {
+          closeSuggestions();
+          return;
+        }
+
+        els.suggestionsList.innerHTML = matches.map((country, index) => {
+          const regionLabel = country.region || 'Not available';
+          return `
+            <li
+              class="suggestion-item"
+              role="option"
+              id="suggestion-${index}"
+              aria-selected="false"
+              data-index="${index}"
+            >
+              <span class="suggestion-left">
+                ${country.flagUrl ? `<img class="suggestion-flag" src="${escapeHTML(country.flagUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
+                <span class="suggestion-name">${escapeHTML(country.name)}</span>
+              </span>
+              <span class="suggestion-region">${escapeHTML(regionLabel)}</span>
+            </li>
+          `;
+        }).join('');
+
+        els.suggestionsList.classList.add('is-open');
+        els.countryInput.setAttribute('aria-expanded', 'true');
+
+        els.suggestionsList.querySelectorAll('.suggestion-item').forEach((item) => {
+          item.addEventListener('click', () => {
+            const idx = Number(item.dataset.index);
+            selectSuggestion(idx);
+          });
+        });
+      }
+
+      function selectSuggestion(index) {
+        const chosen = state.filteredSuggestions[index];
+        if (!chosen) return;
+        els.countryInput.value = chosen.name;
+        updateClearButtonVisibility();
+        closeSuggestions();
+        const code = chosen.iso3 !== 'Not available' ? chosen.iso3 : chosen.iso2;
+        searchCountry(chosen.name, { exactCode: code !== 'Not available' ? code : null, shouldScroll: true });
+      }
+
+      function highlightSuggestionOption(newIndex) {
+        const items = els.suggestionsList.querySelectorAll('.suggestion-item');
+        if (!items.length) return;
+
+        items.forEach((item, idx) => {
+          item.setAttribute('aria-selected', idx === newIndex ? 'true' : 'false');
+        });
+
+        state.highlightedSuggestion = newIndex;
+        if (newIndex >= 0 && items[newIndex]) {
+          items[newIndex].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         9. REGION EXPLORER RENDERING
+         ---------------------------------------------------------------------- */
+      function renderRegionExplorer(regionOverride) {
+        if (typeof regionOverride === 'string') {
+          state.activeRegion = regionOverride;
+        }
+
+        const filtered = state.activeRegion === 'All'
+          ? state.allCountries
+          : state.allCountries.filter((c) => c.region === state.activeRegion);
+
+        els.regionCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'territory' : 'territories'} cataloged`;
+
+        const slice = filtered.slice(0, state.visibleRegionCount);
+
+        els.regionGrid.innerHTML = slice.map((country) => {
+          const population = getPopulationDisplay(country);
+          const code = country.iso3 !== 'Not available' ? country.iso3 : country.iso2;
+          const fallbackText = encodeURIComponent(country.unicodeFlag || country.name);
+
+          return `
+            <button
+              type="button"
+              class="mini-country-card"
+              data-code="${escapeHTML(code)}"
+              data-name="${escapeHTML(country.name)}"
+              aria-label="Inspect ${escapeHTML(country.name)} dossier"
+            >
+              <div class="mini-flag-box">
+                <img
+                  src="${escapeHTML(country.flagUrl || `https://placehold.co/480x300/E9E0D0/142B3B?text=${fallbackText}`)}"
+                  alt="${escapeHTML(getFlagAltText(country))}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/480x300/E9E0D0/142B3B?text=${fallbackText}';"
+                />
+              </div>
+              <div class="mini-card-body">
+                <span class="mini-card-region">${escapeHTML(country.region)}</span>
+                <h3 class="mini-card-title">${escapeHTML(country.name)}</h3>
+                <div class="mini-card-meta">
+                  <span><strong>Capital:</strong> ${escapeHTML(country.capital)}</span>
+                  <span><strong>Population:</strong> ${escapeHTML(population)}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Bind card clicks to load full country dossier from cache
+        els.regionGrid.querySelectorAll('.mini-country-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const name = card.dataset.name;
+            const code = card.dataset.code;
+            els.countryInput.value = name;
+            updateClearButtonVisibility();
+            searchCountry(name, { exactCode: code !== 'Not available' ? code : null, shouldScroll: true });
+          });
+        });
+
+        // Toggle "Show More" pagination button
+        if (filtered.length > state.visibleRegionCount) {
+          els.loadMoreWrap.hidden = false;
+          const remaining = filtered.length - state.visibleRegionCount;
+          els.loadMoreBtn.textContent = `Show More Countries (${remaining} remaining)`;
+        } else {
+          els.loadMoreWrap.hidden = true;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         10. EVENT LISTENERS & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // Mobile navigation toggle
+        els.menuToggle.addEventListener('click', () => {
+          const isOpen = els.primaryNav.classList.toggle('is-open');
+          els.menuToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        // Close mobile nav when clicking a link
+        els.primaryNav.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            els.primaryNav.classList.remove('is-open');
+            els.menuToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+
+        // Surprise random country dispatch
+        els.randomCountryNav.addEventListener('click', (e) => {
+          if (state.allCountries.length > 0) {
+            e.preventDefault();
+            const randomCountry = state.allCountries[Math.floor(Math.random() * state.allCountries.length)];
+            const code = randomCountry.iso3 !== 'Not available' ? randomCountry.iso3 : randomCountry.iso2;
+            els.countryInput.value = randomCountry.name;
+            updateClearButtonVisibility();
+            searchCountry(randomCountry.name, { exactCode: code !== 'Not available' ? code : null, shouldScroll: true });
+          }
+        });
+
+        // Search Form submission (Enter key + Search button)
+        els.searchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (
+            els.suggestionsList.classList.contains('is-open') &&
+            state.highlightedSuggestion >= 0
+          ) {
+            selectSuggestion(state.highlightedSuggestion);
+          } else {
+            searchCountry(els.countryInput.value, { shouldScroll: true });
+          }
+        });
+
+        // Live input typing for autocomplete
+        els.countryInput.addEventListener('input', () => {
+          clearValidationMessage();
+          updateClearButtonVisibility();
+          updateSuggestions(els.countryInput.value);
+        });
+
+        // Keyboard navigation inside autocomplete list
+        els.countryInput.addEventListener('keydown', (e) => {
+          if (!els.suggestionsList.classList.contains('is-open')) return;
+          const max = state.filteredSuggestions.length - 1;
+
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = state.highlightedSuggestion < max ? state.highlightedSuggestion + 1 : 0;
+            highlightSuggestionOption(next);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = state.highlightedSuggestion > 0 ? state.highlightedSuggestion - 1 : max;
+            highlightSuggestionOption(prev);
+          } else if (e.key === 'Escape') {
+            closeSuggestions();
+          }
+        });
+
+        // Clear button
+        els.clearSearchBtn.addEventListener('click', () => {
+          els.countryInput.value = '';
+          updateClearButtonVisibility();
+          clearValidationMessage();
+          closeSuggestions();
+          els.countryInput.focus();
+        });
+
+        // Close autocomplete when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!els.searchWrapper.contains(e.target)) {
+            closeSuggestions();
+          }
+        });
+
+        // Quick popular destination chips
+        els.quickChips.forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const targetCountry = chip.dataset.country;
+            els.countryInput.value = targetCountry;
+            updateClearButtonVisibility();
+            searchCountry(targetCountry, { shouldScroll: true });
+          });
+        });
+
+        // Region filter tabs
+        els.regionTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            els.regionTabs.forEach((t) => {
+              t.classList.remove('is-active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('is-active');
+            tab.setAttribute('aria-selected', 'true');
+
+            state.visibleRegionCount = 8;
+            renderRegionExplorer(tab.dataset.region);
+          });
+        });
+
+        // Load more button in region grid
+        els.loadMoreBtn.addEventListener('click', () => {
+          state.visibleRegionCount += 12;
+          renderRegionExplorer();
+        });
+      }
+
+      // Initialize App on DOM ready
+      bindEvents();
+      searchCountry('Switzerland', { isInitial: true, shouldScroll: false });
+    })();
+  </script>
+</body>
+</html>
